@@ -1,0 +1,51 @@
+services:
+  proxy:
+    build: ./proxy
+    image: excelsior/proxy:latest
+    container_name: excelsior-proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - excelsior-network
+
+  backend:
+    build: ./backend
+    image: excelsior/backend:latest
+    container_name: excelsior-backend
+    depends_on:
+      - ollama
+    networks:
+      - excelsior-network
+
+  frontend:
+    build: ./frontend
+    image: excelsior/frontend:latest
+    container_name: excelsior-frontend
+    networks:
+      - excelsior-network
+
+  ollama:
+    platform: linux/amd64
+    build: ./ollama
+    image: excelsior/ollama:latest
+    container_name: excelsior-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    # healthcheck:
+    #   test: ["CMD-SHELL", "ollama list | grep -q 'mistral:7b' "]
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 20
+    #   start_period: 10s
+    networks:
+      - excelsior-network
+
+networks:
+  excelsior-network:
+    driver: bridge
+
+volumes:
+  ollama_data:
